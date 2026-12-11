@@ -198,20 +198,25 @@ function ReviewCard({ sale, busy, rating, comment, onRating, onComment, onSubmit
 export function SellerRatingSummary({ sellerId }: { sellerId: string }) {
   const [reviews, setReviews] = useState<Review[]>([])
   const [loading, setLoading] = useState(true)
+  const [summary, setSummary] = useState<{ review_count: number; average_rating: number } | null>(null)
   useEffect(() => {
     let alive = true
     async function load() {
       if (!supabase) { setLoading(false); return }
-      const { data, error } = await supabase.from('seller_reviews').select('id,sale_id,rating,comment,created_at,buyer:profiles!seller_reviews_buyer_id_fkey(full_name)').eq('seller_id', sellerId).order('created_at', { ascending: false }).limit(100)
-      if (alive) { setReviews(error ? [] : (data || []) as Review[]); setLoading(false) }
+      const [reviewResult, summaryResult] = await Promise.all([
+        supabase.from('seller_reviews').select('id,sale_id,rating,comment,created_at,buyer:profiles!seller_reviews_buyer_id_fkey(full_name)').eq('seller_id', sellerId).order('created_at', { ascending: false }).limit(100),
+        supabase.from('seller_rating_stats').select('review_count,average_rating').eq('seller_id', sellerId).maybeSingle()
+      ])
+      if (alive) { setReviews(reviewResult.error ? [] : (reviewResult.data || []) as Review[]); setSummary(summaryResult.error ? null : summaryResult.data as any); setLoading(false) }
     }
     void load()
     return () => { alive = false }
   }, [sellerId])
-  const average = useMemo(() => reviews.length ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length : 0, [reviews])
+  const average = Number(summary?.average_rating || 0)
+  const reviewCount = Number(summary?.review_count || 0)
   if (loading) return <div className="mt-4 rounded-2xl border bg-white p-4 text-sm text-slate-400">جارٍ تحميل تقييمات البائع…</div>
   return <section className="mt-4 rounded-2xl border bg-white p-5">
-    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-extrabold">تقييمات البائع</h2><p className="mt-1 text-xs text-slate-500">تقييمات مرتبطة بعمليات بيع أكدها الطرفان.</p></div><div className="text-left"><div className="flex items-center gap-1 text-xl font-black text-slate-900"><Star size={20} className="fill-amber-400 text-amber-400"/>{reviews.length ? average.toFixed(1) : '—'}</div><p className="text-xs text-slate-500">{reviews.length} تقييماً</p></div></div>
+    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-extrabold">تقييمات البائع</h2><p className="mt-1 text-xs text-slate-500">تقييمات مرتبطة بعمليات بيع أكدها الطرفان.</p></div><div className="text-left"><div className="flex items-center gap-1 text-xl font-black text-slate-900"><Star size={20} className="fill-amber-400 text-amber-400"/>{reviewCount ? average.toFixed(1) : '—'}</div><p className="text-xs text-slate-500">{reviewCount} تقييماً</p></div></div>
     {!reviews.length ? <p className="mt-4 text-sm text-slate-500">لم يحصل هذا البائع على تقييمات بعد.</p> : <div className="mt-4 space-y-3">{reviews.slice(0, 10).map(review => <article key={review.id} className="border-t border-slate-100 pt-3"><div className="flex items-center justify-between gap-3"><b className="text-sm">{review.buyer?.full_name || 'مشتري'}</b><span className="text-xs text-amber-500">{'★'.repeat(review.rating)}{'☆'.repeat(5-review.rating)}</span></div>{review.comment && <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{review.comment}</p>}<p className="mt-1 text-[10px] text-slate-400">{dateLabel(review.created_at)}</p></article>)}</div>}
   </section>
 }
