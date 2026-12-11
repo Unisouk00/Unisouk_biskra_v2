@@ -34,7 +34,7 @@ const errorLabel = (message: string) => {
   return 'تعذر تنفيذ العملية. حاول مجدداً.'
 }
 
-export function SellerSalesPanel() {
+export function SellerSalesPanel({ initialTab = 'sales' }: { initialTab?: 'sales' | 'purchases' }) {
   const [userId, setUserId] = useState('')
   const [listings, setListings] = useState<any[]>([])
   const [conversations, setConversations] = useState<any[]>([])
@@ -45,7 +45,7 @@ export function SellerSalesPanel() {
   const [ratings, setRatings] = useState<Record<string, number>>({})
   const [comments, setComments] = useState<Record<string, string>>({})
   const [refresh, setRefresh] = useState(0)
-  const [activeTab, setActiveTab] = useState<'sales' | 'purchases'>('sales')
+  const [activeTab, setActiveTab] = useState<'sales' | 'purchases'>(initialTab)
 
   const load = useCallback(async () => {
     if (!supabase) return
@@ -235,4 +235,20 @@ export function SellerRatingSummary({ sellerId }: { sellerId: string }) {
     <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-extrabold">تقييمات البائع</h2><p className="mt-1 text-xs text-slate-500">تقييمات مرتبطة بعمليات بيع أكدها الطرفان.</p></div><div className="text-left"><div className="flex items-center gap-1 text-xl font-black text-slate-900"><Star size={20} className="fill-amber-400 text-amber-400"/>{reviewCount ? average.toFixed(1) : '—'}</div><p className="text-xs text-slate-500">{reviewCount} تقييماً</p></div></div>
     {!reviews.length ? <p className="mt-4 text-sm text-slate-500">لم يحصل هذا البائع على تقييمات بعد.</p> : <div className="mt-4 space-y-3">{reviews.slice(0, 10).map(review => <article key={review.id} className="border-t border-slate-100 pt-3"><div className="flex items-center justify-between gap-3"><b className="text-sm">{review.buyer?.full_name || 'مشتري'}</b><span className="text-xs text-amber-500">{'★'.repeat(review.rating)}{'☆'.repeat(5-review.rating)}</span></div>{review.comment && <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{review.comment}</p>}<p className="mt-1 text-[10px] text-slate-400">{dateLabel(review.created_at)}</p></article>)}</div>}
   </section>
+}
+
+
+export function SellerSalesPage({ initialTab }: { initialTab: 'sales' | 'purchases' }) {
+  const title = initialTab === 'sales' ? 'مبيعاتي' : 'مشترياتي'
+  const description = initialTab === 'sales'
+    ? 'تابع عمليات البيع، اختر المشتري وأرسل طلب تأكيد إتمام الصفقة.'
+    : 'راجع طلبات الشراء، أكد استلام المنتج، وقيّم البائع بعد اكتمال التأكيد.'
+  return <main className="mx-auto max-w-4xl px-4 py-10" dir="rtl">
+    <div className="mb-5">
+      <a href="/Unisouk_biskra_v2/account" className="text-sm font-bold text-[#0D4A3E]">← العودة إلى حسابي</a>
+      <h1 className="mt-3 text-3xl font-extrabold text-slate-900">{title}</h1>
+      <p className="mt-2 text-sm leading-7 text-slate-500">{description}</p>
+    </div>
+    <SellerSalesPanel initialTab={initialTab}/>
+  </main>
 }
