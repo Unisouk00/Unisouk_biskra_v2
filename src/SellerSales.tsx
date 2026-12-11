@@ -8,6 +8,7 @@ type Sale = {
   seller_id: string
   buyer_id: string
   status: string
+  listing_title?: string | null
   expires_at: string
   created_at: string
   listings?: { title?: string } | null
@@ -53,8 +54,8 @@ export function SellerSalesPanel() {
     await supabase.rpc('expire_my_sales')
     const [listingResult, conversationResult, salesResult] = await Promise.all([
       supabase.from('listings').select('id,title,status,price_dzd').eq('seller_id', user.id).eq('status', 'active').order('created_at', { ascending: false }),
-      supabase.from('conversations').select('id,listing_id,buyer_id,seller_id,message_count,buyer:profiles!conversations_buyer_id_fkey(full_name)').eq('seller_id', user.id).gt('message_count', 0),
-      supabase.from('sales').select('id,listing_id,seller_id,buyer_id,status,expires_at,created_at,listings(title),buyer:profiles!sales_buyer_id_fkey(full_name),seller:profiles!sales_seller_id_fkey(full_name)').or('seller_id.eq.' + user.id + ',buyer_id.eq.' + user.id).order('created_at', { ascending: false }).limit(100)
+      supabase.from('conversations').select('id,listing_id,buyer_id,seller_id,message_count,buyer:profiles!conversations_buyer_id_fkey(full_name)').eq('seller_id', user.id).gt('message_count', 0).is('seller_deleted_at', null).is('buyer_deleted_at', null),
+      supabase.from('sales').select('id,listing_id,listing_title,seller_id,buyer_id,status,expires_at,created_at,listings(title),buyer:profiles!sales_buyer_id_fkey(full_name),seller:profiles!sales_seller_id_fkey(full_name)').or('seller_id.eq.' + user.id + ',buyer_id.eq.' + user.id).order('created_at', { ascending: false }).limit(100)
     ])
     if (listingResult.error) setMessage('تعذر تحميل إعلاناتك: ' + listingResult.error.message)
     else setListings(listingResult.data || [])
@@ -145,7 +146,7 @@ export function SellerSalesPanel() {
     {pendingIncoming.length > 0 && <div className="rounded-2xl border bg-white p-5">
       <h3 className="font-extrabold">طلبات تأكيد شراء بانتظارك ({pendingIncoming.length})</h3>
       <div className="mt-3 space-y-3">{pendingIncoming.map(s => <div key={s.id} className="rounded-xl border p-3">
-        <b className="text-sm">{s.listings?.title || 'إعلان'}</b><p className="mt-1 text-xs text-slate-500">البائع: {s.seller?.full_name || 'طالب'} · تنتهي المهلة: {dateLabel(s.expires_at)}</p>
+        <b className="text-sm">{s.listings?.title || s.listing_title || 'إعلان'}</b><p className="mt-1 text-xs text-slate-500">البائع: {s.seller?.full_name || 'طالب'} · تنتهي المهلة: {dateLabel(s.expires_at)}</p>
         <div className="mt-3 flex flex-wrap gap-2"><button disabled={busy === s.id} onClick={() => void respond(s.id, true)} className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white"><CheckCircle2 size={16}/> نعم، اشتريت واستلمت المنتج</button><button disabled={busy === s.id} onClick={() => void respond(s.id, false)} className="inline-flex items-center gap-2 rounded-xl border border-rose-200 px-4 py-2 text-sm font-bold text-rose-700"><XCircle size={16}/> لا، لم تتم العملية</button></div>
       </div>)}</div>
     </div>}
