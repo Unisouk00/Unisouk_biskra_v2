@@ -45,6 +45,7 @@ export function SellerSalesPanel() {
   const [ratings, setRatings] = useState<Record<string, number>>({})
   const [comments, setComments] = useState<Record<string, string>>({})
   const [refresh, setRefresh] = useState(0)
+  const [activeTab, setActiveTab] = useState<'sales' | 'purchases'>('sales')
 
   const load = useCallback(async () => {
     if (!supabase) return
@@ -121,10 +122,15 @@ export function SellerSalesPanel() {
 
   return <section className="mt-6 space-y-5">
     <div className="rounded-2xl border bg-white p-5">
-      <div className="flex items-center justify-between gap-3"><div><h2 className="text-xl font-extrabold">تأكيد البيع وتقييم البائعين</h2><p className="mt-1 text-sm text-slate-500">لا يُحتسب البيع ولا يُفتح التقييم إلا بعد موافقة البائع والمشتري.</p></div><button onClick={() => setRefresh(v => v + 1)} className="rounded-xl border p-2 text-slate-600" title="تحديث"><RotateCcw size={17}/></button></div>
+      <div className="flex items-center justify-between gap-3"><div><h2 className="text-xl font-extrabold">مبيعاتي ومشترياتي</h2><p className="mt-1 text-sm text-slate-500">تابع عملياتك وأكّد البيع أو الشراء من الصفحة المناسبة.</p></div><button onClick={() => setRefresh(v => v + 1)} className="rounded-xl border p-2 text-slate-600" title="تحديث"><RotateCcw size={17}/></button></div>
+      <div className="mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1">
+        <button type="button" onClick={() => setActiveTab('sales')} className={'rounded-xl px-3 py-3 text-sm font-extrabold transition '+(activeTab==='sales'?'bg-white text-[#0D4A3E] shadow-sm':'text-slate-500')}>مبيعاتي</button>
+        <button type="button" onClick={() => setActiveTab('purchases')} className={'rounded-xl px-3 py-3 text-sm font-extrabold transition '+(activeTab==='purchases'?'bg-white text-[#0D4A3E] shadow-sm':'text-slate-500')}>مشترياتي {pendingIncoming.length>0&&<span className="mr-1 rounded-full bg-rose-100 px-2 py-0.5 text-[10px] text-rose-700">{pendingIncoming.length}</span>}</button>
+      </div>
       {message && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
     </div>
 
+    {activeTab === 'sales' && <>
     <div className="rounded-2xl border bg-white p-5">
       <h3 className="font-extrabold">إعلاناتك النشطة — تسجيل عملية بيع</h3>
       <p className="mt-1 text-xs leading-6 text-slate-500">اختر المشتري من الأشخاص الذين راسلوك عبر محادثة الإعلان. سيُخفى الإعلان مؤقتاً حتى يؤكد المشتري أو يرفض.</p>
@@ -143,6 +149,9 @@ export function SellerSalesPanel() {
       })}</div>}
     </div>
 
+    </>}
+
+    {activeTab === 'purchases' && <>
     {pendingIncoming.length > 0 && <div className="rounded-2xl border bg-white p-5">
       <h3 className="font-extrabold">طلبات تأكيد شراء بانتظارك ({pendingIncoming.length})</h3>
       <div className="mt-3 space-y-3">{pendingIncoming.map(s => <div key={s.id} className="rounded-xl border p-3">
@@ -151,7 +160,9 @@ export function SellerSalesPanel() {
       </div>)}</div>
     </div>}
 
-    {pendingOutgoing.length > 0 && <div className="rounded-2xl border bg-white p-5">
+    </>}
+
+    {activeTab === 'sales' && pendingOutgoing.length > 0 && <div className="rounded-2xl border bg-white p-5">
       <h3 className="font-extrabold">طلبات البيع التي تنتظر المشتري ({pendingOutgoing.length})</h3>
       <div className="mt-3 space-y-3">{pendingOutgoing.map(s => <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3">
         <div><b className="text-sm">{s.listings?.title || 'إعلان'}</b><p className="mt-1 text-xs text-slate-500">المشتري: {s.buyer?.full_name || 'طالب'} · تنتهي: {dateLabel(s.expires_at)}</p></div>
@@ -159,15 +170,20 @@ export function SellerSalesPanel() {
       </div>)}</div>
     </div>}
 
-    {reviewable.length > 0 && <div className="rounded-2xl border bg-white p-5">
+    {activeTab === 'purchases' && reviewable.length > 0 && <div className="rounded-2xl border bg-white p-5">
       <h3 className="font-extrabold">عمليات شراء مؤكدة — قيّم البائع</h3>
       <div className="mt-3 space-y-3">{reviewable.map(s => <ReviewCard key={s.id} sale={s} busy={busy === s.id} rating={ratings[s.id] || 0} comment={comments[s.id] || ''} onRating={value => setRatings(v => ({ ...v, [s.id]: value }))} onComment={value => setComments(v => ({ ...v, [s.id]: value }))} onSubmit={() => void submitReview(s.id)} />)}</div>
     </div>}
 
-    {sales.filter(s => s.seller_id === userId && s.status === 'completed').length > 0 && <div className="rounded-2xl border bg-white p-5">
+    {activeTab === 'sales' && sales.filter(s => s.seller_id === userId && s.status === 'completed').length > 0 && <div className="rounded-2xl border bg-white p-5">
       <h3 className="font-extrabold">عمليات بيع مكتملة</h3>
       <div className="mt-3 space-y-2">{sales.filter(s => s.seller_id === userId && s.status === 'completed').map(s => <div key={s.id} className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50 p-3 text-sm"><span>{s.listings?.title || 'إعلان'} · {s.buyer?.full_name || 'طالب'}</span><span className="font-bold text-emerald-800">مؤكد</span></div>)}</div>
     </div>}
+    {activeTab === 'purchases' && sales.filter(s => s.buyer_id === userId && s.status === 'completed').length > 0 && <div className="rounded-2xl border bg-white p-5">
+      <h3 className="font-extrabold">مشتريات مكتملة</h3>
+      <div className="mt-3 space-y-2">{sales.filter(s => s.buyer_id === userId && s.status === 'completed').map(s => <div key={s.id} className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50 p-3 text-sm"><span>{s.listings?.title || s.listing_title || 'إعلان'} · {s.seller?.full_name || 'طالب'}</span><span className="font-bold text-emerald-800">مؤكد</span></div>)}</div>
+    </div>}
+    {!pendingIncoming.length && !reviewable.length && activeTab === 'purchases' && <div className="rounded-2xl border border-dashed bg-white p-6 text-center text-sm text-slate-500">لا توجد مشتريات أو طلبات تأكيد حالياً.</div>}
   </section>
 }
 
