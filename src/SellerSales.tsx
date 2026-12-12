@@ -44,8 +44,6 @@ export function SellerSalesPanel({ initialTab = 'sales' }: { initialTab?: 'sales
   const [buyerChoices, setBuyerChoices] = useState<Record<string, string>>({})
   const [ratings, setRatings] = useState<Record<string, number>>({})
   const [comments, setComments] = useState<Record<string, string>>({})
-  const [listingRatings, setListingRatings] = useState<Record<string, number>>({})
-  const [listingComments, setListingComments] = useState<Record<string, string>>({})
   const [refresh, setRefresh] = useState(0)
   const [activeTab, setActiveTab] = useState<'sales' | 'purchases'>(initialTab)
 
@@ -120,18 +118,6 @@ export function SellerSalesPanel({ initialTab = 'sales' }: { initialTab?: 'sales
     setRefresh(v => v + 1)
   }
 
-  async function submitListingReview(saleId: string) {
-    if (!supabase) return
-    const rating = listingRatings[saleId] || 0
-    if (rating < 1 || rating > 5) { setMessage('اختر عدد النجوم لتقييم الإعلان.'); return }
-    setBusy(saleId + ':listing'); setMessage('')
-    const { error } = await supabase.rpc('submit_listing_review', { p_sale_id: saleId, p_rating: rating, p_comment: listingComments[saleId] || null })
-    setBusy('')
-    if (error) { setMessage(error.message.includes('listing_review_already_submitted') ? 'سبق أن قيّمت هذا الإعلان في هذه العملية.' : errorLabel(error.message)); return }
-    setMessage('شكراً لك، تم إرسال تقييم الإعلان بنجاح.')
-    setRefresh(v => v + 1)
-  }
-
   if (!userId) return <section className="mt-6 rounded-2xl border bg-white p-5"><h2 className="text-lg font-extrabold">تأكيد البيع وتقييم البائعين</h2><p className="mt-2 text-sm text-slate-500">سجّل الدخول لاستخدام نظام تأكيد عمليات البيع والتقييمات الموثّقة.</p></section>
 
   return <section className="mt-6 space-y-5">
@@ -186,7 +172,7 @@ export function SellerSalesPanel({ initialTab = 'sales' }: { initialTab?: 'sales
 
     {activeTab === 'purchases' && reviewable.length > 0 && <div className="rounded-2xl border bg-white p-5">
       <h3 className="font-extrabold">عمليات شراء مؤكدة — قيّم البائع</h3>
-      <div className="mt-3 space-y-3">{reviewable.map(s => <div key={s.id} className="space-y-3"><ReviewCard sale={s} busy={busy === s.id} rating={ratings[s.id] || 0} comment={comments[s.id] || ''} onRating={value => setRatings(v => ({ ...v, [s.id]: value }))} onComment={value => setComments(v => ({ ...v, [s.id]: value }))} onSubmit={() => void submitReview(s.id)} /><ListingReviewCard sale={s} busy={busy === s.id + ':listing'} rating={listingRatings[s.id] || 0} comment={listingComments[s.id] || ''} onRating={value => setListingRatings(v => ({ ...v, [s.id]: value }))} onComment={value => setListingComments(v => ({ ...v, [s.id]: value }))} onSubmit={() => void submitListingReview(s.id)} /></div>)}</div>
+      <div className="mt-3 space-y-3">{reviewable.map(s => <ReviewCard key={s.id} sale={s} busy={busy === s.id} rating={ratings[s.id] || 0} comment={comments[s.id] || ''} onRating={value => setRatings(v => ({ ...v, [s.id]: value }))} onComment={value => setComments(v => ({ ...v, [s.id]: value }))} onSubmit={() => void submitReview(s.id)} />)}</div>
     </div>}
 
     {activeTab === 'sales' && sales.filter(s => s.seller_id === userId && s.status === 'completed').length > 0 && <div className="rounded-2xl border bg-white p-5">
@@ -223,64 +209,6 @@ function ReviewCard({ sale, busy, rating, comment, onRating, onComment, onSubmit
     <textarea value={comment} onChange={e => onComment(e.target.value)} maxLength={500} rows={2} placeholder="اكتب تعليقاً اختيارياً (حتى 500 حرف)" className="mt-2 w-full rounded-xl border p-3 text-sm"/>
     <div className="mt-2 flex items-center justify-between gap-2"><span className="text-xs text-slate-400">{comment.length}/500</span><button disabled={busy || rating < 1} onClick={onSubmit} className="rounded-xl bg-[#0D4A3E] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{busy ? 'جارٍ الإرسال…' : 'إرسال التقييم'}</button></div>
   </div>
-}
-
-function ListingReviewCard({ sale, busy, rating, comment, onRating, onComment, onSubmit }: {
-  sale: Sale; busy: boolean; rating: number; comment: string;
-  onRating: (value: number) => void; onComment: (value: string) => void; onSubmit: () => void
-}) {
-  const [alreadyReviewed, setAlreadyReviewed] = useState(false)
-  useEffect(() => {
-    let alive = true
-    async function check() {
-      if (!supabase) return
-      const { data } = await supabase.from('listing_reviews').select('id').eq('sale_id', sale.id).maybeSingle()
-      if (alive) setAlreadyReviewed(Boolean(data))
-    }
-    void check()
-    return () => { alive = false }
-  }, [sale.id])
-  if (alreadyReviewed) return <div className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800"><CheckCircle2 className="ml-1 inline" size={16}/> سبق أن قيّمت هذا الإعلان.</div>
-  return <div className="rounded-xl border border-emerald-100 bg-emerald-50/30 p-3">
-    <b className="text-sm">تقييم الإعلان: {sale.listings?.title || sale.listing_title || 'الإعلان'}</b>
-    <p className="mt-1 text-xs text-slate-500">قيّم المنتج نفسه، وليس تعامل البائع.</p>
-    <div className="mt-3 flex items-center gap-1" dir="ltr">{[1,2,3,4,5].map(n => <button key={n} type="button" onClick={() => onRating(n)} aria-label={n + ' نجوم'} className="rounded p-1"><Star size={25} className={n <= rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}/></button>)}</div>
-    <textarea value={comment} onChange={e => onComment(e.target.value)} maxLength={500} rows={2} placeholder="اكتب تعليقك عن الإعلان (اختياري، حتى 500 حرف)" className="mt-2 w-full rounded-xl border p-3 text-sm"/>
-    <div className="mt-2 flex items-center justify-between gap-2"><span className="text-xs text-slate-400">{comment.length}/500</span><button disabled={busy || rating < 1} onClick={onSubmit} className="rounded-xl bg-[#0D4A3E] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{busy ? 'جارٍ الإرسال…' : 'إرسال تقييم الإعلان'}</button></div>
-  </div>
-}
-
-export function ListingReviewSummary({ listingId }: { listingId: string }) {
-  const [reviews, setReviews] = useState<any[]>([])
-  const [summary, setSummary] = useState<{ review_count: number; average_rating: number } | null>(null)
-  const [loading, setLoading] = useState(true)
-  useEffect(() => {
-    let alive = true
-    async function load() {
-      if (!supabase) { setLoading(false); return }
-      const [reviewResult, statsResult] = await Promise.all([
-        supabase.from('listing_reviews').select('id,rating,comment,created_at,buyer:profiles!listing_reviews_buyer_id_fkey(full_name)').eq('listing_id', listingId).order('created_at', { ascending: false }).limit(100),
-        supabase.from('listing_rating_stats').select('review_count,average_rating').eq('listing_id', listingId).maybeSingle()
-      ])
-      if (alive) {
-        setReviews(reviewResult.error ? [] : (reviewResult.data || []))
-        setSummary(statsResult.error ? null : statsResult.data as any)
-        setLoading(false)
-      }
-    }
-    void load()
-    return () => { alive = false }
-  }, [listingId])
-  if (loading) return <div className="mt-4 rounded-2xl border bg-white p-4 text-sm text-slate-400">جارٍ تحميل تقييمات الإعلان…</div>
-  const count = Number(summary?.review_count || 0)
-  const average = Number(summary?.average_rating || 0)
-  return <section className="mt-4 rounded-2xl border bg-white p-5">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><h2 className="font-extrabold">تقييمات هذا الإعلان</h2><p className="mt-1 text-xs text-slate-500">تقييمات من مشترين أكدوا إتمام البيع مع البائع.</p></div>
-      <div className="text-left"><div className="flex items-center gap-1 text-xl font-black text-slate-900"><Star size={20} className="fill-amber-400 text-amber-400"/>{count ? average.toFixed(1) : '—'}</div><p className="text-xs text-slate-500">{count} تقييماً</p></div>
-    </div>
-    {!reviews.length ? <p className="mt-4 text-sm text-slate-500">لا توجد تقييمات لهذا الإعلان بعد.</p> : <div className="mt-4 space-y-3">{reviews.slice(0, 10).map(review => <article key={review.id} className="border-t border-slate-100 pt-3"><div className="flex items-center justify-between gap-3"><b className="text-sm">{review.buyer?.full_name || 'مشتري'}</b><span className="text-xs text-amber-500">{'★'.repeat(review.rating)}{'☆'.repeat(5-review.rating)}</span></div>{review.comment && <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{review.comment}</p>}<p className="mt-1 text-[10px] text-slate-400">{dateLabel(review.created_at)}</p></article>)}</div>}
-  </section>
 }
 
 export function SellerRatingSummary({ sellerId }: { sellerId: string }) {
