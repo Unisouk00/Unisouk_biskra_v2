@@ -21,7 +21,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout production
         uses: actions/checkout@v4
 
       - name: Set up Node.js
@@ -32,20 +32,43 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Install dependencies
+      - name: Install production dependencies
         run: npm install
 
-      - name: Set repository base path
-        run: echo "VITE_BASE_PATH=/${GITHUB_REPOSITORY#*/}" >> "$GITHUB_ENV"
-
-      - name: Build website
+      - name: Build production website
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: npm run build
 
-      - name: Add SPA fallback for React Router
-        run: cp dist/index.html dist/404.html
+      - name: Preserve production build
+        run: |
+          cp dist/index.html dist/404.html
+          mv dist production-dist
+
+      - name: Checkout preview branch
+        uses: actions/checkout@v4
+        with:
+          ref: ui/premium-home-refresh
+          path: preview-source
+
+      - name: Install preview dependencies
+        working-directory: preview-source
+        run: npm install
+
+      - name: Build preview website under /preview/
+        working-directory: preview-source
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: npm run build -- --base=/Unisouk_biskra_v2/preview/
+
+      - name: Assemble production and preview pages
+        run: |
+          mkdir -p production-dist/preview
+          cp -R preview-source/dist/. production-dist/preview/
+          cp production-dist/index.html production-dist/preview/404.html
+          mv production-dist dist
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
