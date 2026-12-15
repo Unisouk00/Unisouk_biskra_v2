@@ -1927,3 +1927,322 @@ footer p{font-size:9px!important}
 @media(prefers-reduced-motion:reduce){
  .unisouk-promo-slide,.unisouk-promo-dots button,.unisouk-promo-copy>a{transition:none}
 }
+
+
+/* ==========================================================
+   UniSouk Premium Home Refresh — visual-only overrides
+   Scoped to the homepage; data, routes and application logic
+   remain unchanged.
+   ========================================================== */
+.unisouk-home-v2 {
+  --us-home-deep: #0B4F3C;
+  --us-home-green: #176B50;
+  --us-home-mint: #E8F5EF;
+  --us-home-canvas: #F6F8F7;
+  width: 100%;
+  padding: 22px 0 56px !important;
+  overflow: hidden;
+  background: var(--us-home-canvas) !important;
+}
+.unisouk-home-v2 .unisouk-promo-carousel {
+  width: min(1280px, calc(100% - 48px));
+  height: clamp(300px, 34vw, 440px);
+  margin: 10px auto 0;
+  border: 1px solid rgba(11,79,60,.10);
+  border-radius: 30px;
+  background: var(--us-home-deep);
+  box-shadow: 0 22px 54px rgba(11,79,60,.16);
+}
+.unisouk-home-v2 .unisouk-promo-slide { padding: clamp(28px, 5vw, 70px); }
+.unisouk-home-v2 .unisouk-promo-copy { max-width: 56%; }
+.unisouk-home-v2 .unisouk-promo-kicker {
+  margin-bottom: 16px;
+  color: #D7F0E2;
+  font-size: clamp(12px, 1.15vw, 15px);
+  letter-spacing: .01em;
+}
+.unisouk-home-v2 .unisouk-promo-copy h2 {
+  margin-bottom: 14px;
+  font-size: clamp(30px, 4vw, 52px);
+  line-height: 1.3;
+  letter-spacing: -.04em;
+}
+.unisouk-home-v2 .unisouk-promo-copy p {
+  max-width: 490px;
+  margin-bottom: 26px;
+  color: rgba(255,255,255,.84);
+  font-size: clamp(14px, 1.35vw, 17px);
+  line-height: 2;
+}
+.unisouk-home-v2 .unisouk-promo-copy > a {
+  min-height: 48px;
+  padding: 0 23px;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--us-home-deep);
+  font-size: 13px;
+  box-shadow: 0 12px 28px rgba(0,0,0,.14);
+}
+.unisouk-home-v2 .unisouk-promo-photo-link {
+  padding: 13px 22px;
+  border-radius: 14px;
+  background: var(--us-home-deep);
+  font-size: 13px;
+}
+.unisouk-home-v2 .unisouk-promo-arrow {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255,255,255,.42);
+  background: rgba(5,45,34,.56);
+}
+.unisouk-home-v2 .unisouk-promo-dots { bottom: 18px; }
+.unisouk-home-v2 .unisouk-categories-v2,
+.unisouk-home-v2 .unisouk-latest-v2 {
+  width: min(1280px, calc(100% - 48px)) !important;
+  margin-inline: auto !important;
+  padding-top: 42px !important;
+}
+.unisouk-home-v2 .unisouk-section-heading {
+  align-items: end !important;
+  margin-bottom: 20px !important;
+}
+.unisouk-home-v2 .unisouk-section-heading > div > span {
+  display: inline-block;
+  margin-bottom: 5px;
+  color: var(--us-home-green) !important;
+  font-size: 11px !important;
+  font-weight: 800;
+}
+.unisouk-home-v2 .unisouk-section-heading h2 {
+  color: #14231D !important;
+  font-size: clamp(20px, 2vw, 26px) !important;
+  font-weight: 900 !important;
+}
+.unisouk-home-v2 .unisouk-section-heading p {
+  margin-top: 5px;
+  color: #74827B !important;
+  font-size: 12px !important;
+}
+.unisouk-home-v2 .unisouk-section-heading > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--us-home-deep) !important;
+  font-size: 12px !important;
+  font-weight: 800;
+}
+.unisouk-home-v2 .unisouk-category-rail {
+  display: flex !important;
+  gap: 14px !important;
+  overflow-x: auto;
+  padding: 3px 2px 12px;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+.unisouk-home-v2 .unisouk-category-rail::-webkit-scrollbar { display: none; }
+.unisouk-home-v2 .unisouk-category-item {
+  flex: 0 0 176px;
+  min-height: 142px !important;
+  gap: 13px !important;
+  padding: 18px 12px !important;
+  border: 1px solid #E4ECE7 !important;
+  border-radius: 22px !important;
+  background: #fff !important;
+  box-shadow: 0 5px 18px rgba(18,55,37,.045) !important;
+  scroll-snap-align: start;
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.unisouk-home-v2 .unisouk-category-item:hover {
+  transform: translateY(-4px);
+  border-color: #B9D9C7 !important;
+  box-shadow: 0 14px 30px rgba(18,75,49,.10) !important;
+}
+.unisouk-home-v2 .unisouk-category-icon {
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 17px !important;
+  background: var(--us-home-mint) !important;
+  color: var(--us-home-deep) !important;
+}
+.unisouk-home-v2 .unisouk-category-icon svg { width: 23px !important; height: 23px !important; }
+.unisouk-home-v2 .unisouk-category-item > b {
+  color: #20352B !important;
+  font-size: 12px !important;
+  font-weight: 800;
+}
+.unisouk-home-v2 .unisouk-sell-banner {
+  width: min(1280px, calc(100% - 48px)) !important;
+  min-height: 112px;
+  margin: 30px auto 0 !important;
+  padding: 22px 26px !important;
+  gap: 18px !important;
+  border: 1px solid #D9EAE0 !important;
+  border-radius: 24px !important;
+  background: linear-gradient(110deg, #E8F5EF, #F3F9F5) !important;
+}
+.unisouk-home-v2 .unisouk-sell-icon {
+  width: 54px !important;
+  height: 54px !important;
+  flex: 0 0 54px !important;
+  border-radius: 18px !important;
+  background: var(--us-home-deep) !important;
+}
+.unisouk-home-v2 .unisouk-sell-banner > div:nth-child(2) > span {
+  color: #58806B !important;
+  font-size: 11px !important;
+}
+.unisouk-home-v2 .unisouk-sell-banner h2 {
+  color: #183A2B !important;
+  font-size: 17px !important;
+  font-weight: 900;
+}
+.unisouk-home-v2 .unisouk-sell-banner p {
+  color: #6F8076 !important;
+  font-size: 11px !important;
+}
+.unisouk-home-v2 .unisouk-sell-banner > a {
+  padding: 12px 19px !important;
+  border-radius: 13px !important;
+  background: var(--us-home-deep) !important;
+  color: white !important;
+  font-size: 11px !important;
+  font-weight: 800;
+}
+.unisouk-home-v2 .unisouk-latest-v2 .unisouk-product-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+}
+.unisouk-home-v2 .unisouk-product-card {
+  border: 1px solid #E7EEEA !important;
+  border-radius: 22px !important;
+  background: #fff !important;
+  box-shadow: 0 5px 18px rgba(18,55,37,.05) !important;
+}
+.unisouk-home-v2 .unisouk-product-card:hover {
+  transform: translateY(-4px) !important;
+  border-color: #C5DFD0 !important;
+  box-shadow: 0 16px 34px rgba(18,75,49,.11) !important;
+}
+.unisouk-home-v2 .unisouk-product-image {
+  aspect-ratio: 1.08 / 1 !important;
+  background: #F1F5F2 !important;
+}
+.unisouk-home-v2 .unisouk-product-image img {
+  object-fit: cover !important;
+  padding: 0 !important;
+}
+.unisouk-home-v2 .unisouk-product-image > span:first-of-type {
+  top: 11px !important;
+  right: 11px !important;
+  padding: 6px 10px !important;
+  border: 1px solid rgba(11,79,60,.07);
+  border-radius: 999px !important;
+  background: rgba(255,255,255,.96) !important;
+  color: var(--us-home-deep) !important;
+  font-size: 9px !important;
+}
+.unisouk-home-v2 .unisouk-product-image > span:last-of-type {
+  bottom: 11px !important;
+  left: 11px !important;
+  padding: 6px 10px !important;
+  border-radius: 999px !important;
+  background: #E8F5EF !important;
+  color: #286347 !important;
+  font-size: 9px !important;
+}
+.unisouk-home-v2 .unisouk-product-card > a > div:last-child { padding: 13px !important; }
+.unisouk-home-v2 .unisouk-product-card h3 {
+  min-height: 44px !important;
+  color: #1C3026 !important;
+  font-size: 13px !important;
+  line-height: 1.7 !important;
+}
+.unisouk-home-v2 .unisouk-product-card .mt-3 {
+  margin-top: 10px !important;
+  padding-top: 10px !important;
+  border-color: #EEF2EF !important;
+}
+.unisouk-home-v2 .unisouk-product-card b {
+  color: var(--us-home-deep) !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+}
+.unisouk-home-v2 .unisouk-product-card .mt-3 > span {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 12px !important;
+  background: var(--us-home-mint) !important;
+  color: var(--us-home-deep) !important;
+}
+.unisouk-home-v2 .unisouk-product-card .mt-3 > span svg { width: 17px; height: 17px; }
+@media (min-width: 761px) {
+  .unisouk-home-v2 .unisouk-latest-v2 .unisouk-product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 20px !important;
+  }
+  .unisouk-home-v2 .unisouk-product-image { height: 245px !important; aspect-ratio: auto !important; }
+  .unisouk-home-v2 .unisouk-product-image img { object-fit: cover !important; padding: 0 !important; }
+}
+@media (min-width: 1100px) {
+  .unisouk-home-v2 .unisouk-latest-v2 .unisouk-product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 760px) {
+  .unisouk-home-v2 { padding-top: 10px !important; padding-bottom: 36px !important; }
+  .unisouk-home-v2 .unisouk-promo-carousel {
+    width: calc(100% - 24px);
+    height: clamp(220px, 65vw, 310px);
+    margin-top: 5px;
+    border-radius: 20px;
+  }
+  .unisouk-home-v2 .unisouk-promo-slide { padding: 20px 17px 30px; }
+  .unisouk-home-v2 .unisouk-promo-copy { max-width: 67%; }
+  .unisouk-home-v2 .unisouk-promo-copy h2 { font-size: clamp(20px, 5.8vw, 29px); }
+  .unisouk-home-v2 .unisouk-promo-copy p { font-size: 11px; line-height: 1.8; margin-bottom: 15px; }
+  .unisouk-home-v2 .unisouk-promo-copy > a { min-height: 38px; padding: 0 13px; font-size: 10px; }
+  .unisouk-home-v2 .unisouk-categories-v2,
+  .unisouk-home-v2 .unisouk-latest-v2 {
+    width: calc(100% - 24px) !important;
+    padding-top: 28px !important;
+  }
+  .unisouk-home-v2 .unisouk-section-heading { margin-bottom: 13px !important; }
+  .unisouk-home-v2 .unisouk-section-heading h2 { font-size: 17px !important; }
+  .unisouk-home-v2 .unisouk-section-heading p { font-size: 9px !important; line-height: 1.8; }
+  .unisouk-home-v2 .unisouk-section-heading > div > span,
+  .unisouk-home-v2 .unisouk-section-heading > a { font-size: 9px !important; }
+  .unisouk-home-v2 .unisouk-category-rail { gap: 9px !important; }
+  .unisouk-home-v2 .unisouk-category-item {
+    flex-basis: 116px;
+    min-height: 108px !important;
+    gap: 8px !important;
+    padding: 11px 7px !important;
+    border-radius: 17px !important;
+  }
+  .unisouk-home-v2 .unisouk-category-icon { width: 39px !important; height: 39px !important; border-radius: 13px !important; }
+  .unisouk-home-v2 .unisouk-category-icon svg { width: 19px !important; height: 19px !important; }
+  .unisouk-home-v2 .unisouk-category-item > b { font-size: 9px !important; }
+  .unisouk-home-v2 .unisouk-sell-banner {
+    width: calc(100% - 24px) !important;
+    min-height: 0;
+    margin-top: 20px !important;
+    padding: 13px !important;
+    gap: 9px !important;
+    border-radius: 18px !important;
+  }
+  .unisouk-home-v2 .unisouk-sell-icon { width: 38px !important; height: 38px !important; flex-basis: 38px !important; border-radius: 13px !important; }
+  .unisouk-home-v2 .unisouk-sell-banner > div:nth-child(2) > span { font-size: 8px !important; }
+  .unisouk-home-v2 .unisouk-sell-banner h2 { font-size: 11px !important; }
+  .unisouk-home-v2 .unisouk-sell-banner p { font-size: 8px !important; line-height: 1.7; }
+  .unisouk-home-v2 .unisouk-sell-banner > a { padding: 9px 10px !important; font-size: 9px !important; }
+  .unisouk-home-v2 .unisouk-latest-v2 .unisouk-product-grid { gap: 10px !important; }
+  .unisouk-home-v2 .unisouk-product-card { border-radius: 17px !important; }
+  .unisouk-home-v2 .unisouk-product-image { aspect-ratio: 1 / 1 !important; }
+  .unisouk-home-v2 .unisouk-product-card > a > div:last-child { padding: 9px !important; }
+  .unisouk-home-v2 .unisouk-product-card h3 { min-height: 36px !important; font-size: 10px !important; }
+  .unisouk-home-v2 .unisouk-product-card b { font-size: 12px !important; }
+  .unisouk-home-v2 .unisouk-product-card .mt-3 > span { width: 29px !important; height: 29px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unisouk-home-v2 .unisouk-category-item { transition: none !important; }
+}
